@@ -6,6 +6,7 @@ import copy
 import re
 from collections import OrderedDict, namedtuple
 from collections.abc import Iterator, Sequence
+from itertools import zip_longest
 from typing import TYPE_CHECKING, Any
 
 import dataproperty as dp
@@ -217,12 +218,11 @@ class TableData:
         return self.__equals_raw(other)
 
     def __equals_base(self, other: "TableData") -> bool:
-        compare_item_list = [self.table_name == other.table_name]
+        if self.table_name != other.table_name:
+            return False
 
-        if self.num_rows is not None:
-            compare_item_list.append(self.num_rows == other.num_rows)
-
-        return all(compare_item_list)
+        left, right = self.num_rows, other.num_rows
+        return left is None or right is None or left == right
 
     def __equals_raw(self, other: "TableData") -> bool:
         if not self.__equals_base(other):
@@ -231,7 +231,10 @@ class TableData:
         if self.headers != other.headers:
             return False
 
-        for lhs_row, rhs_row in zip(self.rows, other.rows):
+        for lhs_row, rhs_row in zip_longest(self.rows, other.rows):
+            if lhs_row is None or rhs_row is None:
+                return False
+
             if len(lhs_row) != len(rhs_row):
                 return False
 
@@ -253,6 +256,9 @@ class TableData:
             return False
 
         if self.value_dp_matrix is None or other.value_dp_matrix is None:
+            return False
+
+        if len(self.value_dp_matrix) != len(other.value_dp_matrix):
             return False
 
         for lhs_list, rhs_list in zip(self.value_dp_matrix, other.value_dp_matrix):

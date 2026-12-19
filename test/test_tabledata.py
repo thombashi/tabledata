@@ -163,6 +163,22 @@ class Test_TableData_eq:
 
 
 class Test_TableData_equals:
+    @pytest.mark.parametrize("cmp_by_dp", [False, True])
+    @pytest.mark.parametrize("reverse", [False, True])
+    @pytest.mark.parametrize("other_rows, expected", [([[1]], True), ([[1], [2]], False)])
+    def test_iterator_and_list(self, cmp_by_dp, reverse, other_rows, expected):
+        lhs = TableData("t", ["a"], iter([[1]]))
+        rhs = TableData("t", ["a"], other_rows)
+        if reverse:
+            lhs, rhs = rhs, lhs
+        assert lhs.equals(rhs, cmp_by_dp=cmp_by_dp) is expected
+
+    @pytest.mark.parametrize("cmp_by_dp", [False, True])
+    def test_iterators_with_different_lengths(self, cmp_by_dp):
+        lhs = TableData("t", ["a"], iter([[1]]))
+        rhs = TableData("t", ["a"], iter([[1], [2]]))
+        assert not lhs.equals(rhs, cmp_by_dp=cmp_by_dp)
+
     __LHS = TableData("tablename", ["a", "b"], [{"a": 1, "b": 2}, {"a": 11, "b": 12}])
     __RHS = TableData("tablename", ["a", "b"], [[1, 2], [11, 12]])
 
